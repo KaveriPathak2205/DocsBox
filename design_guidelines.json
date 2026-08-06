@@ -1,0 +1,154 @@
+{
+  "app_name": "DocsBox",
+  "personality": "5 Brutalist Mobile fused with 7 Dark-First Utility",
+  "personality_one_liner": "A sharp, high-contrast, developer-focused documentation browser designed for speed and clarity.",
+  "color": {
+    "surface": "#10131c",
+    "onSurface": "#f8fafc",
+    "surfaceSecondary": "#1c2130",
+    "onSurfaceSecondary": "#94a3b8",
+    "surfaceTertiary": "#252b3e",
+    "onSurfaceTertiary": "#64748b",
+    "surfaceInverse": "#ffffff",
+    "onSurfaceInverse": "#0f172a",
+    "brand": "#ffcb3c",
+    "brandPrimary": "#ffcb3c",
+    "onBrandPrimary": "#10131c",
+    "brandSecondary": "#eab308",
+    "onBrandSecondary": "#10131c",
+    "brandTertiary": "#fef08a",
+    "onBrandTertiary": "#854d0e",
+    "success": "#22c55e",
+    "onSuccess": "#ffffff",
+    "warning": "#eab308",
+    "onWarning": "#ffffff",
+    "error": "#ef4444",
+    "onError": "#ffffff",
+    "info": "#3b82f6",
+    "onInfo": "#ffffff",
+    "border": "#334155",
+    "borderStrong": "#475569",
+    "divider": "#1e293b",
+    "highlightPassage": "rgba(255, 203, 60, 0.2)"
+  },
+  "typography": {
+    "displayFontFamily": "SpaceGrotesk-Medium",
+    "textFontFamily": "Inter-Regular",
+    "monoFontFamily": "JetBrainsMono-Regular",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous spacing for readability, tight spacing for metadata. Use consistent padding.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "pill": 999
+  },
+  "shadow_tier": "0",
+  "navigation": "stack_only",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Keep surfaces solid for maximum contrast and readability"
+    ],
+    "dont's": [
+      "Do not use blur or glassmorphism on this dev-tool aesthetic app"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "solid surfaceSecondary",
+      "android": "solid surfaceSecondary",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "none",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler",
+    "markdown": "react-native-markdown-display"
+  },
+  "screens": [
+    {
+      "name": "Auth",
+      "purpose": "Minimal login and signup with email/password, centered around the Docs[Box] wordmark.",
+      "states": {
+        "loading": "Centered spinner matching brandPrimary",
+        "empty": "N/A",
+        "error": "Red text below input fields"
+      },
+      "layout": "Centered layout. Wordmark at the top with a rotated yellow marker highlight on '[Box]'. Clean, flat input fields (surfaceSecondary background) with no rounded corners or very subtle (sm) radius. Sticky brandPrimary submit button at the bottom."
+    },
+    {
+      "name": "Dashboard",
+      "purpose": "Main hub for browsing docs with search and horizontal categorized feeds.",
+      "states": {
+        "loading": "Skeleton text and cards",
+        "empty": "No docs found message with a reset search button",
+        "error": "Failed to load docs message with retry CTA"
+      },
+      "layout": "Sticky header with a large search bar. Below header: horizontal scroll of color-coded category pills. Then, vertical scroll containing 'Recently Viewed' and 'Favorites' horizontal card feeds, followed by a responsive grid/list of all documentation cards. Cards have flat borders and use mono typography for metadata."
+    },
+    {
+      "name": "DocViewer",
+      "purpose": "Full-screen markdown documentation reading experience with AI chat.",
+      "states": {
+        "loading": "Text skeleton pulsing",
+        "empty": "Doc content not found",
+        "error": "Error rendering markdown"
+      },
+      "layout": "Minimal header with back button and TOC icon. Full-width reading pane. Rich markdown rendering: headings in Space Grotesk, body in Inter, code blocks in JetBrains Mono with copy buttons. Floating Action Button (FAB) at bottom right for AI Chat. AI Chat opens via a bottom sheet."
+    }
+  ],
+  "images": {
+    "logo_javascript": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+      "alt": "JavaScript Logo"
+    },
+    "logo_python": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "alt": "Python Logo"
+    },
+    "logo_react": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+      "alt": "React Logo"
+    },
+    "empty_state_illustration": {
+      "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwxfHxjb2Rpbmd8ZW58MHx8fHwxNzg1MjUxNzc0fDA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwxfHxjb2Rpbmd8ZW58MHx8fHwxNzg1MjUxNzc0fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract code background"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette: default to the dark theme (#10131c background) unless the user toggles light mode. The yellow marker (#ffcb3c) MUST be used for primary CTAs and active states.",
+    "Implement the Docs[Box] wordmark exactly as specified: apply a slight rotation and yellow highlight background specifically to the '[Box]' portion of the text.",
+    "Fonts: Use Space Grotesk for headings, Inter for body text, and JetBrains Mono for code blocks, metadata, and tags. Ensure these fonts are loaded via Expo.",
+    "Do NOT use glassmorphism, blur, or heavy shadows. This app should feel like a flat, high-contrast IDE or terminal tool (Brutalist Utility). Borders should be thin (1pt) and flat.",
+    "Doc Viewer: Use a markdown renderer library (e.g. react-native-markdown-display). Code blocks MUST feature a visible 'copy' button. The TOC should be a side drawer or a slide-up menu.",
+    "AI Chat: The chatbot lives in a bottom sheet (`@gorhom/bottom-sheet`). When the AI returns a 'jump to source' chip, tapping it must scroll the main doc view to the relevant passage and temporarily highlight the text with the `highlightPassage` color (`rgba(255, 203, 60, 0.2)`).",
+    "For doc icons (React, JS, Python, etc.), use the provided CDN SVGs/PNGs via react-native-svg or expo-image."
+  ],
+  "haptics": {
+    "primary_button_press": "impactLight",
+    "category_tab_switch": "selection",
+    "copy_code_success": "notificationSuccess",
+    "ai_chat_open": "impactMedium",
+    "jump_to_source": "impactMedium"
+  }
+}

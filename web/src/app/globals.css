@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+:root {
+  --db-bg: #10131c;
+  --db-surface: #171b27;
+  --db-surface-raised: #1e2333;
+  --db-surface-hover: #252b3d;
+  --db-border: #2a3040;
+  --db-border-soft: #20263380;
+  --db-text: #edeff7;
+  --db-text-secondary: #98a0b8;
+  --db-text-muted: #6b7290;
+  --db-brand: #ffcb3c;
+  --db-brand-ink: #241c04;
+  --db-highlight: rgba(255, 203, 60, 0.18);
+  --db-danger: #ef4444;
+  --db-code-bg: #0c0e15;
+  --db-code-text: #c3c9dc;
+  --db-link: #6bb6ff;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--db-bg);
+  color: var(--db-text);
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+.font-body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@keyframes flash-highlight {
+  0% {
+    background-color: var(--db-highlight);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.flash-highlight {
+  animation: flash-highlight 1.2s ease-out;
+}
+
+.prose-doc h2 {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--db-text);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-doc h3 {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--db-text);
+  margin-top: 1rem;
+  margin-bottom: 0.375rem;
+}
+
+.prose-doc p,
+.prose-doc li {
+  color: var(--db-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.prose-doc ul,
+.prose-doc ol {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.prose-doc code {
+  background: var(--db-surface);
+  color: var(--db-brand);
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+}
+
+.prose-doc a {
+  color: var(--db-link);
+  text-decoration: underline;
+}
+
+.prose-doc pre {
+  position: relative;
+  background: var(--db-code-bg);
+  border: 1px solid var(--db-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+.prose-doc pre code {
+  background: transparent;
+  color: var(--db-code-text);
+  padding: 0;
+}

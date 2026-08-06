@@ -1,0 +1,38 @@
+{
+  "summary": "Bug fix VERIFIED: dashboard.tsx now uses Promise.allSettled — listDocs() populates the grid independently of recent/favorites/favoriteSlugs. Confirmed by fresh-signup path (recent/favs return []) rendering all 15 doc-card-* elements. Backend regression: 17/17 pytest cases pass (auth, /api/docs=15 items, /api/docs/{slug} sections, favorites CRUD, recent ordering, Claude chat with 'useeffect' source). Frontend regression: login as test@docsbox.io/test1234 → 15 docs, favorite toggle (python) still surfaces in the 'Your favorites' mini-card row, doc viewer opens react with Ask-AI FAB + chat input reachable. Minor react-native-web deprecation warnings unchanged from iter_1 (shadow*, pointerEvents, React 19 element.ref).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "shadow* style props", "issue": "Console: '\"shadow*\" style props are deprecated. Use \"boxShadow\".' Non-blocking on web. Reference: components using shadowColor/shadowOffset/shadowOpacity/shadowRadius."},
+      {"component": "pointerEvents prop", "issue": "Console: 'props.pointerEvents is deprecated. Use style.pointerEvents'. Move to style={{ pointerEvents: '...' }}."},
+      {"component": "React 19 element.ref", "issue": "Console: 'Accessing element.ref was removed in React 19...' emitted by expo-router/RN-Web internals when navigating to /doc/[slug]. No functional impact."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_docsbox_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "None functional — fix is correct and dashboard robustly renders 15 docs whether user is fresh or existing.",
+    "(Optional cleanup, carried from iter_1) migrate shadow* to boxShadow and pointerEvents prop to style.pointerEvents."
+  ],
+  "critical_code_review_comments": [
+    "dashboard.tsx load(): Promise.allSettled is applied correctly — each of the four responses has its own branch and independent fallback. listDocs failure is logged (not swallowed silently), and recent/favorites/favoriteSlugs default to [] / new Set() on rejection.",
+    "setLoading(false) and setRefreshing(false) now run unconditionally at the end of load(), so a listDocs failure will not leave the ActivityIndicator stuck on screen (grid will show empty state / no results).",
+    "No other call sites in dashboard.tsx swallow the docs — the useMemo filter and grid render key off `docs` only.",
+    "Suggestion (non-blocking): if listDocs itself fails, the user currently sees the search/pills header with no docs and no explicit error toast. Consider surfacing a small retry banner in a future pass — not required for this bug."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "100% — fresh & existing users both render 15 doc cards; regression flows OK"},
+  "seed_data_creation": "Signed up fresh_<hex>@docsbox.io / abcdef123 via UI to exercise the first-time load path (empty recent/favorites). Existing test@docsbox.io / test1234 also verified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend regression at /app/backend/tests/test_docsbox_api.py (17 tests, ~9s). Dashboard bug fix lives in /app/frontend/app/dashboard.tsx (Promise.allSettled). testIDs: doc-card-<slug>, mini-card-<slug>, fav-btn-<slug>, login-*, signup-*, logout-btn, ai-chat-fab, chat-input. Note: during login/signup screen transitions, two inputs may briefly co-exist in the DOM — use .locator(...).first to avoid Playwright strict-mode ambiguity.",
+  "rca_of_issue": "Root cause: previous dashboard.tsx used Promise.all([listDocs, recent, favorites, favoriteSlugs]) — a fail-fast primitive. In the deployed environment any single rejection (e.g. stale JWT from another environment, a transient 5xx on /favorites/slugs, or edge network) rejected the whole batch; the surrounding try/catch swallowed the error and setDocs was never invoked, leaving the grid empty. Fix (already applied): Promise.allSettled + per-result handling so listDocs populates the grid whenever /api/docs succeeds (no auth needed), regardless of the other three. Verification: fresh signup path (recent/favorites both empty) renders 15 doc cards; existing user path also renders 15. Backend endpoints all healthy, so no residual risk."
+}

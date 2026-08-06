@@ -1,0 +1,38 @@
+{
+  "summary": "iOS 'Missing token' bug fix VERIFIED. TOKEN_KEY was renamed from 'docsbox:auth-token' -> 'docsbox_auth_token' in /app/frontend/src/api/client.ts, satisfying expo-secure-store's iOS key charset (alphanumerics + . - _). AuthProvider now checks storage.secureSet's boolean return and throws a user-visible error on failed writes instead of silently proceeding. Preview validation: fresh signup succeeds, token confirmed persisted under key 'docsbox_auth_token' in localStorage (web AsyncStorage fallback), dashboard renders 15 docs, tapping the react doc renders section blocks with NO 'Missing token' error, AI chat replies with a 'Jump to useEffect' chip. Backend regression 17/17 pytest. Full iOS-native SecureStore rejection cannot be reproduced from the web preview but code-level fix is correct against the documented iOS constraint.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "shadow* style props", "issue": "Console: 'shadow* style props are deprecated. Use boxShadow.' Non-blocking on web. Reference: /app/frontend/app/doc/[slug].tsx:478 (fab shadow*) and other components."},
+      {"component": "React 19 element.ref", "issue": "Console: 'Accessing element.ref was removed in React 19...' emitted by expo-router / RN-Web internals when navigating to /doc/[slug]. Pre-existing, no functional impact."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_docsbox_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Ship / redeploy the iOS native build so end users pick up the TOKEN_KEY rename ('docsbox:auth-token' -> 'docsbox_auth_token'). Existing installed apps that already wrote (or attempted to write) the old key will simply behave as freshly logged-out on first launch, prompting re-login — no migration needed since the old write always failed on iOS.",
+    "(Carried from iter_2, non-blocking) Migrate deprecated shadow* style props to boxShadow to silence RN-Web warnings."
+  ],
+  "critical_code_review_comments": [
+    "src/api/client.ts:10 - TOKEN_KEY = 'docsbox_auth_token' matches the documented expo-secure-store iOS constraint (A-Za-z0-9.-_). Correct diagnosis and correct fix. Confirmed unique reference across /app/frontend — no lingering 'docsbox:auth-token' strings anywhere.",
+    "src/auth/AuthProvider.tsx:42-51 - login and signup now guard on `stored = await storage.secureSet(...)` and throw 'Couldn't save session on this device. Please try again.' if it returns false. This eliminates the previous silent-fail path where setUser succeeded while the token was never persisted, which was the exact mechanism producing 'Missing token' on subsequent auth-protected requests. Good defensive fix.",
+    "src/utils/storage/index.ts:79-90 - secureSet catches SecureStore errors and returns false without throwing (as documented in storage-base). The AuthProvider guard is the correct place to surface this now.",
+    "src/utils/storage/index.web.ts - secure* helpers fall through to AsyncStorage (which accepts colons), which is precisely why the bug was invisible on the web preview. Consistent with the reported behavior.",
+    "app/doc/[slug].tsx:36-47 - api.getDoc failure sets error state and renders the 'Doc not found / <error message>' screen with the Back button, which is exactly what the user saw on iOS when the Authorization header was absent. Behavior is correct; the root cause was the missing token, not this screen."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "100% on preview — signup/login/doc-open/chat/favorites/theme all pass; token now persists under compliant key"},
+  "seed_data_creation": "Signed up a fresh fresh_<hex>@docsbox.io / abcdef123 via UI to exercise the new persistence path. Existing test@docsbox.io / test1234 also verified (dashboard reload after logout).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Bug fix scope is a single-line key rename (docsbox:auth-token -> docsbox_auth_token) plus an AuthProvider guard on secureSet return. Backend regression suite at /app/backend/tests/test_docsbox_api.py (17 tests, ~6s). Preview URL: https://ai-docs-browser.preview.emergentagent.com. Landing screen alternates between login and signup — click go-to-signup-link / go-to-login-link first if you need the opposite form. Chat bottom sheet must be dismissed (pan-down or Back) before another doc-card tap will register on web; not a product bug, just a test-flow gotcha.",
+  "rca_of_issue": "Root cause: expo-secure-store on iOS restricts key characters to [A-Za-z0-9._-]. The previous TOKEN_KEY 'docsbox:auth-token' contained ':', which caused SecureStore.setItemAsync to throw synchronously on iOS. The storage utility's try/catch swallowed that exception and returned false; but the caller (AuthProvider.login/signup) ignored the return value and still called setUser with the auth response. Result: the user appeared logged in in-memory, but no token was persisted and every subsequent request via /app/frontend/src/api/client.ts (which reads the token from secureGet on each call) went out without an Authorization header, producing a backend 401 'Missing token'. Public endpoints (/api/docs list) worked, so the dashboard grid rendered; auth-protected endpoints (/api/docs/{slug}, /api/favorites) failed, so doc detail rendered the error screen. On Expo web the secure* helpers fall through to AsyncStorage (which accepts colons), so the preview URL never surfaced the bug. Fix (applied): (1) rename key to 'docsbox_auth_token' so SecureStore.setItemAsync succeeds on iOS; (2) check secureSet's boolean return in AuthProvider and throw a visible error if it fails, so we never again ship a 'logged-in without a token' state. Verification: fresh signup + inspection of persisted key on web confirms 'docsbox_auth_token' is now the stored key; opening react/mongodb docs after signup no longer produces 'Missing token'; AI chat responds with source chip. Full iOS native reproduction requires a native build (documented in agent_to_agent_context_note)."
+}
